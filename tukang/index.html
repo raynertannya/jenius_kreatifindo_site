@@ -193,7 +193,7 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     }).join('') : '<div class="empty">Belum ada pekerjaan yang dibuka di papan.</div>';
 
     const cat = d.catatan_kerja || [];
-    const chipCat = (s) => `<span class="chip ${({'Disetujui': 'good', 'Ditolak': 'bad', 'Menunggu Pemeriksaan': 'warn'})[s] || 'plain'}">${esc(s === 'Menunggu Pemeriksaan' ? 'Menunggu diperiksa' : s)}</span>`;
+    const chipCat = (s) => `<span class="chip ${({'Disetujui': 'good', 'Lunas': 'good', 'Ditolak': 'bad', 'Menunggu Pemeriksaan': 'warn'})[s] || 'plain'}">${esc(s === 'Menunggu Pemeriksaan' ? 'Menunggu diperiksa' : s)}</span>`;
     $('catatan').innerHTML = cat.length ? cat.map((c) => {
       const item = c.item || [];
       const baris = item.map((i) => `<tr><td>${esc(i.uraian)}${i.lokasi ? `<br><small>${esc(i.lokasi)}</small>` : ''}${i.tanda ? `<br><span class="chip warn">${esc(i.tanda)}</span>` : ''}</td><td class="n">${i.volume === null || i.volume === undefined ? '-' : esc(num(i.volume))}</td>${sembunyi ? '' : `<td class="n">${esc(Number(i.upah_perkiraan) ? rp(i.upah_perkiraan) : '-')}</td>`}</tr>`).join('');
