@@ -75,7 +75,7 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
   <div id="status" class="note">Memuat data…</div>
 
   <div id="body" hidden>
-    <div class="eyebrow" id="peran"></div>
+
     <h1 id="nama"></h1>
     <div id="keahlian"></div>
     <div class="stats" id="stats"></div>
@@ -141,7 +141,6 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     const sembunyi = !!d.sembunyikan_estimasi;
     const t = d.tukang || {};
     $('nama').textContent = t.nama || 'Tukang';
-    $('peran').textContent = [t.peran, t.skema ? 'skema ' + t.skema : ''].filter(Boolean).join(' · ');
     $('keahlian').innerHTML = (t.keahlian || []).map((k) => `<span class="skill">${esc(k)}</span>`).join('');
 
     const r = d.ringkasan || {};
