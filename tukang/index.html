@@ -85,6 +85,7 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
       <button role="tab" data-tab="papan" aria-selected="false">Papan kerja<span class="n" id="n-papan"></span></button>
       <button role="tab" data-tab="upah" aria-selected="false">Upah &amp; kasbon</button>
       <button role="tab" data-tab="modal" aria-selected="false">Modal kerja</button>
+      <button role="tab" data-tab="panjarmodal" aria-selected="false">Panjar dari modal</button>
     </nav>
 
     <section data-panel="saya"><div id="paket"></div></section>
@@ -98,6 +99,7 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
       <div class="section-title">Kasbon</div><div id="kasbon"></div>
     </section>
     <section data-panel="modal" hidden><div id="modal"></div></section>
+    <section data-panel="panjarmodal" hidden><div id="panjarmodal"></div></section>
   </div>
 
   <footer>Halaman ini khusus untuk Bapak. Simpan tautannya dan jangan dibagikan. Laporan harian, permintaan bahan, nota belanja, kasbon, dan catatan pekerjaan dikirim lewat WhatsApp Mozaic 0851-1135-8101.</footer>
@@ -229,6 +231,14 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
       <div class="section-title">Riwayat</div>
       ${rw.length ? `<table><thead><tr><th>Tanggal</th><th>Uraian</th><th style="text-align:right">Jumlah</th><th style="width:40px"></th></tr></thead><tbody>${rw.map((r) => `<tr><td>${esc(tgl(r.tanggal))}</td><td>${esc(r.uraian || '')}${r.proyek ? `<br><small>${esc(r.proyek)}</small>` : ''}${r.jenis === 'nota' ? `<br>${chipNota(r.status)}` : ''}</td><td class="n" style="color:${Number(r.jumlah) > 0 ? 'var(--good)' : 'var(--ink)'}">${Number(r.jumlah) > 0 ? '+' : '−'}${esc(rp(Math.abs(Number(r.jumlah))))}</td><td style="text-align:center">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" title="${r.jenis === 'nota' ? 'Lihat foto nota' : 'Lihat bukti transfer'}" style="color:var(--accent)">${r.jenis === 'nota' ? fotoIkon : ikon}</a>` : '<span style="color:var(--line)">–</span>'}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Belum ada modal kerja.</div>'}
       <div class="sub" style="margin-top:10px">Setiap belanja untuk pekerjaan, foto notanya dan kirim ke WhatsApp Mozaic. Sisa modal dibawa ke proyek berikutnya.</div>`;
+
+    const pm = d.panjar_modal || [];
+    const totPm = pm.reduce((a, r) => a + Number(r.jumlah || 0), 0);
+    $('panjarmodal').innerHTML = pm.length ? `
+      <div class="stat" style="margin-top:12px"><div class="eyebrow">Total panjar dari modal</div><div class="v">${esc(rp(totPm))}</div></div>
+      <div class="section-title">Riwayat</div>
+      <table><thead><tr><th>Tanggal</th><th>Dari modal</th><th style="text-align:right">Jumlah</th><th style="width:40px"></th></tr></thead><tbody>${pm.map((r) => `<tr><td>${esc(tgl(r.tanggal))}</td><td>${esc(String(r.dari || '').replace(/^Tukang-/i, ''))}${r.status === 'Dipotong' ? '<br><span class="chip plain">Sudah dipotong</span>' : ''}</td><td class="n">${esc(rp(r.jumlah))}</td><td style="text-align:center">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" title="Lihat foto nota" style="color:var(--accent)">${fotoIkon}</a>` : '<span style="color:var(--line)">–</span>'}</td></tr>`).join('')}</tbody></table>
+      <div class="sub" style="margin-top:10px">Panjar ini dipotong dari upah, sama seperti kasbon.</div>` : '<div class="empty">Tidak ada panjar dari modal.</div>';
 
     $('status').hidden = true;
     $('body').hidden = false;
