@@ -84,6 +84,7 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
       <button role="tab" data-tab="saya" aria-selected="true">Pekerjaan saya<span class="n" id="n-saya"></span></button>
       <button role="tab" data-tab="papan" aria-selected="false">Papan kerja<span class="n" id="n-papan"></span></button>
       <button role="tab" data-tab="upah" aria-selected="false">Upah &amp; kasbon</button>
+      <button role="tab" data-tab="modal" aria-selected="false">Modal kerja</button>
     </nav>
 
     <section data-panel="saya"><div id="paket"></div></section>
@@ -96,9 +97,10 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
       <div class="section-title">Rekap upah</div><div id="upah"></div>
       <div class="section-title">Kasbon</div><div id="kasbon"></div>
     </section>
+    <section data-panel="modal" hidden><div id="modal"></div></section>
   </div>
 
-  <footer>Halaman ini khusus untuk Bapak. Simpan tautannya dan jangan dibagikan. Laporan harian, permintaan bahan, kasbon, dan catatan pekerjaan dikirim lewat WhatsApp Mozaic 0851-1135-8101.</footer>
+  <footer>Halaman ini khusus untuk Bapak. Simpan tautannya dan jangan dibagikan. Laporan harian, permintaan bahan, nota belanja, kasbon, dan catatan pekerjaan dikirim lewat WhatsApp Mozaic 0851-1135-8101.</footer>
 </div>
 
 <script>
@@ -213,6 +215,20 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     const ikon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 .7V2l-1 .7-3-2-3 2-3-2-3 2-3-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
     $('kasbon').innerHTML = kas.length ? `<table><thead><tr><th>Tanggal</th><th style="text-align:right">Jumlah</th><th style="width:44px;text-align:center">Bukti</th></tr></thead><tbody>${kas.map((k) => `<tr><td>${esc(tgl(k.tanggal))}</td><td class="n">${esc(rp(k.jumlah))}</td><td style="text-align:center">${k.ada_bukti ? `<a href="${k.bukti_url ? esc(k.bukti_url) : `${BUKTI}?t=${encodeURIComponent(token)}&k=${encodeURIComponent(k.id)}`}" target="_blank" rel="noopener" title="Lihat bukti transfer" style="color:var(--accent)">${ikon}</a>` : '<span style="color:var(--line)">–</span>'}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Tidak ada kasbon.</div>';
 
+    const m = d.modal || {riwayat: []};
+    const fotoIkon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>';
+    const sisa = Number(m.sisa || 0), terima = Number(m.diterima || 0), pakai = Number(m.terpakai || 0);
+    const pct = terima > 0 ? Math.max(0, Math.min(100, Math.round(pakai / terima * 100))) : (pakai > 0 ? 100 : 0);
+    const chipNota = (st) => st === 'menunggu' ? '<span class="chip warn">Menunggu</span>' : st === 'ditolak' ? '<span class="chip bad">Ditolak</span>' : '<span class="chip good">Diterima</span>';
+    const rw = m.riwayat || [];
+    $('modal').innerHTML = `
+      <div class="stat" style="margin-top:12px"><div class="eyebrow">${sisa < 0 ? 'Mozaic masih harus ganti' : 'Sisa modal di tangan'}</div><div class="v" style="font-size:24px;color:${sisa < 0 ? 'var(--bad)' : 'var(--ink)'}">${esc(rp(Math.abs(sisa)) || 'Rp 0')}</div>
+        <div style="height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px"><div style="width:${pct}%;height:100%;background:${pct >= 85 ? 'var(--warn)' : 'var(--good)'}"></div></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink-2);margin-top:6px"><span>Diterima ${esc(rp(terima) || 'Rp 0')}</span><span>Terpakai ${esc(rp(pakai) || 'Rp 0')}</span></div></div>
+      ${Number(m.menunggu_n) ? `<div style="background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:9px 12px;margin-top:10px;font-size:14px">${esc(m.menunggu_n)} nota ${esc(rp(m.menunggu_rp))} menunggu dicek Ray</div>` : ''}
+      <div class="section-title">Riwayat</div>
+      ${rw.length ? `<table><thead><tr><th>Tanggal</th><th>Uraian</th><th style="text-align:right">Jumlah</th><th style="width:40px"></th></tr></thead><tbody>${rw.map((r) => `<tr><td>${esc(tgl(r.tanggal))}</td><td>${esc(r.uraian || '')}${r.proyek ? `<br><small>${esc(r.proyek)}</small>` : ''}${r.jenis === 'nota' ? `<br>${chipNota(r.status)}` : ''}</td><td class="n" style="color:${Number(r.jumlah) > 0 ? 'var(--good)' : 'var(--ink)'}">${Number(r.jumlah) > 0 ? '+' : '−'}${esc(rp(Math.abs(Number(r.jumlah))))}</td><td style="text-align:center">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" title="${r.jenis === 'nota' ? 'Lihat foto nota' : 'Lihat bukti transfer'}" style="color:var(--accent)">${r.jenis === 'nota' ? fotoIkon : ikon}</a>` : '<span style="color:var(--line)">–</span>'}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Belum ada modal kerja.</div>'}
+      <div class="sub" style="margin-top:10px">Setiap belanja untuk pekerjaan, foto notanya dan kirim ke WhatsApp Mozaic. Sisa modal dibawa ke proyek berikutnya.</div>`;
 
     $('status').hidden = true;
     $('body').hidden = false;
