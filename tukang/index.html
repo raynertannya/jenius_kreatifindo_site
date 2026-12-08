@@ -92,6 +92,7 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
       <div id="papan"></div>
     </section>
     <section data-panel="upah" hidden>
+      <div class="section-title">Catatan pekerjaan</div><div id="catatan"></div>
       <div class="section-title">Rekap upah</div><div id="upah"></div>
       <div class="section-title">Kasbon</div><div id="kasbon"></div>
     </section>
@@ -190,6 +191,20 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
         <button class="ambil" data-paket="${esc(k.paket_id)}">Ambil pekerjaan ini</button>
       </div>`;
     }).join('') : '<div class="empty">Belum ada pekerjaan yang dibuka di papan.</div>';
+
+    const cat = d.catatan_kerja || [];
+    const chipCat = (s) => `<span class="chip ${({'Disetujui': 'good', 'Ditolak': 'bad', 'Menunggu Pemeriksaan': 'warn'})[s] || 'plain'}">${esc(s === 'Menunggu Pemeriksaan' ? 'Menunggu diperiksa' : s)}</span>`;
+    $('catatan').innerHTML = cat.length ? cat.map((c) => {
+      const item = c.item || [];
+      const baris = item.map((i) => `<tr><td>${esc(i.uraian)}${i.lokasi ? `<br><small>${esc(i.lokasi)}</small>` : ''}${i.tanda ? `<br><span class="chip warn">${esc(i.tanda)}</span>` : ''}</td><td class="n">${i.volume === null || i.volume === undefined ? '-' : esc(num(i.volume))}</td>${sembunyi ? '' : `<td class="n">${esc(Number(i.upah_perkiraan) ? rp(i.upah_perkiraan) : '-')}</td>`}</tr>`).join('');
+      return `<div class="card">
+        <div class="top"><div><div class="eyebrow">Dikirim ${esc(tgl(String(c.dibuat).slice(0, 10)))}</div><div class="ttl">${esc(item.length)} pekerjaan</div></div>${chipCat(c.status)}</div>
+        ${(!sembunyi && rp(c.total_perkiraan)) ? `<div class="kv">Perkiraan upah <b>${esc(rp(c.total_perkiraan))}</b></div><div class="sub" style="margin-top:4px">Perkiraan, belum final. Upah final diputuskan Ray setelah diperiksa.</div>` : ''}
+        <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">Lihat rincian</summary>
+          <table style="margin-top:8px"><thead><tr><th>Pekerjaan</th><th style="text-align:right">Vol</th>${sembunyi ? '' : '<th style="text-align:right">Perkiraan</th>'}</tr></thead><tbody>${baris}</tbody></table>
+        </details>
+      </div>`;
+    }).join('') : '<div class="empty">Belum ada catatan pekerjaan. Kirim daftar pekerjaan yang sudah selesai lewat WhatsApp Mozaic.</div>';
 
     const upah = d.upah || [];
     $('upah').innerHTML = upah.length ? `<table><thead><tr><th>Periode</th><th>Status</th><th style="text-align:right">Total</th></tr></thead><tbody>${upah.map((u) => `<tr><td>${esc(tgl(u.minggu_mulai))} – ${esc(tgl(u.minggu_akhir))}${Number(u.kasbon_potong) ? `<br><small>potong kasbon ${esc(rp(u.kasbon_potong))}</small>` : ''}</td><td>${esc(u.status)}${u.dibayar_tanggal ? `<br><small>${esc(tgl(u.dibayar_tanggal))}</small>` : ''}</td><td class="n">${esc(rp(u.total) || '-')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Belum ada rekap upah.</div>';
