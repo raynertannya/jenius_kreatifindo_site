@@ -210,7 +210,9 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     $('upah').innerHTML = upah.length ? `<table><thead><tr><th>Periode</th><th>Status</th><th style="text-align:right">Total</th></tr></thead><tbody>${upah.map((u) => `<tr><td>${esc(tgl(u.minggu_mulai))} – ${esc(tgl(u.minggu_akhir))}${Number(u.kasbon_potong) ? `<br><small>potong kasbon ${esc(rp(u.kasbon_potong))}</small>` : ''}</td><td>${esc(u.status)}${u.dibayar_tanggal ? `<br><small>${esc(tgl(u.dibayar_tanggal))}</small>` : ''}</td><td class="n">${esc(rp(u.total) || '-')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Belum ada rekap upah.</div>';
 
     const kas = d.kasbon || [];
-    $('kasbon').innerHTML = kas.length ? `<table><thead><tr><th>Tanggal</th><th>Status</th><th style="text-align:right">Jumlah</th></tr></thead><tbody>${kas.map((k) => `<tr><td>${esc(tgl(k.tanggal))}${k.catatan ? `<br><small>${esc(k.catatan)}</small>` : ''}</td><td>${esc(k.status)}</td><td class="n">${esc(rp(k.jumlah))}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Tidak ada kasbon.</div>';
+    const BUKTI = 'https://bmksputrjevqomfukkxq.supabase.co/functions/v1/wa/bukti';
+    const ikon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 .7V2l-1 .7-3-2-3 2-3-2-3 2-3-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
+    $('kasbon').innerHTML = kas.length ? `<table><thead><tr><th>Tanggal</th><th style="text-align:right">Jumlah</th><th style="width:44px;text-align:center">Bukti</th></tr></thead><tbody>${kas.map((k) => `<tr><td>${esc(tgl(k.tanggal))}</td><td class="n">${esc(rp(k.jumlah))}</td><td style="text-align:center">${k.ada_bukti ? `<a href="${BUKTI}?t=${encodeURIComponent(token)}&k=${encodeURIComponent(k.id)}" target="_blank" rel="noopener" title="Lihat bukti transfer" style="color:var(--accent)">${ikon}</a>` : '<span style="color:var(--line)">–</span>'}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Tidak ada kasbon.</div>';
 
 
     $('status').hidden = true;
