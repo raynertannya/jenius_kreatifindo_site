@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/lacak/:token", "destination": "/lacak/index.html" }
+    { "source": "/lacak/:token", "destination": "/lacak/index.html" },
+    { "source": "/tukang/:token", "destination": "/tukang/index.html" }
   ]
 }

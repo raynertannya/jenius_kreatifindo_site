@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Dashboard Tukang · Mozaic by Genius Creative</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --bg:#f3f1ec; --paper:#fff; --ink:#1d2430; --ink-2:#5b6474; --line:#dcd7cc; --rail:#c9c3b6;
+  --accent:#1f4e79; --accent-soft:#e3ecf5; --good:#2f7d4f; --good-soft:#e1f1e6; --warn:#b7791f; --warn-soft:#f8ecd4; --bad:#b4342c; --bad-soft:#f6e1df;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Barlow",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;padding:0 max(16px,env(safe-area-inset-left)) 56px max(16px,env(safe-area-inset-right))}
+.wrap{max-width:680px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 14px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.3px;color:var(--accent);text-decoration:none}
+.brand small{display:block;font-family:var(--body);font-weight:500;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-2)}
+.eyebrow{font-family:var(--display);text-transform:uppercase;letter-spacing:1.2px;font-size:12px;color:var(--ink-2);font-weight:600}
+h1{font-family:var(--display);font-weight:700;font-size:30px;line-height:1.05;margin:18px 0 6px;text-wrap:balance}
+.sub{color:var(--ink-2);font-size:14px}
+.tabs{display:flex;gap:6px;margin:20px 0 4px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;overflow-x:auto}
+.tabs button{font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:.6px;text-transform:uppercase;border:1px solid var(--line);background:var(--paper);color:var(--ink-2);border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs button .n{font-family:var(--mono);font-size:12px;margin-left:6px;opacity:.8}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat .v{font-family:var(--mono);font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;margin-top:2px}
+.section-title{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-2);margin:26px 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card .ttl{font-family:var(--display);font-weight:600;font-size:19px;line-height:1.15}
+.card .kv{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink-2);margin-top:6px}
+.card .kv b{color:var(--ink);font-family:var(--mono);font-weight:600}
+.chip{display:inline-block;font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;line-height:1.2;white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)} .chip.acc{background:var(--accent-soft);color:var(--accent)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.plain{background:var(--line);color:var(--ink-2)}
+.skill{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;margin:3px 4px 0 0;background:var(--paper);color:var(--ink-2)}
+.bar{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:10px}
+.bar span{display:block;height:100%;background:var(--good)}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.steps li{display:flex;justify-content:space-between;gap:10px;font-size:13px;border-top:1px dashed var(--line);padding-top:4px}
+.steps li .s{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.steps li.ok .s{color:var(--good)} .steps li.hold .s{color:var(--warn)}
+button.ambil{margin-top:12px;width:100%;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.8px;text-transform:uppercase;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:11px;cursor:pointer}
+button.ambil:disabled{opacity:.5;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th{font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-2);text-align:left;padding:8px;border-bottom:1px solid var(--line);background:#faf9f6}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+td small{color:var(--ink-2)}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;color:var(--ink-2);font-size:14px;margin-top:20px}
+.note b{color:var(--ink)}
+.empty{color:var(--ink-2);font-size:14px;padding:10px 2px}
+.pola dl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:0;font-size:14px}
+.pola dt{color:var(--ink-2)}
+.pola dd{margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;max-width:90vw;z-index:9}
+footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:420px){.pola dl{grid-template-columns:1fr} .pola dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/">Mozaic<small>CV. Jenius Kreatifindo</small></a>
+    <span class="eyebrow">Dashboard tukang</span>
+  </header>
+
+  <div id="status" class="note">Memuat data…</div>
+
+  <div id="body" hidden>
+    <div class="eyebrow" id="peran"></div>
+    <h1 id="nama"></h1>
+    <div id="keahlian"></div>
+    <div class="stats" id="stats"></div>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="saya" aria-selected="true">Pekerjaan saya<span class="n" id="n-saya"></span></button>
+      <button role="tab" data-tab="papan" aria-selected="false">Papan kerja<span class="n" id="n-papan"></span></button>
+      <button role="tab" data-tab="upah" aria-selected="false">Upah &amp; kasbon</button>
+      <button role="tab" data-tab="pola" aria-selected="false" id="tab-pola" hidden>Pola gaji</button>
+    </nav>
+
+    <section data-panel="saya"><div id="paket"></div></section>
+    <section data-panel="papan" hidden>
+      <div class="sub" style="margin:10px 0">Pekerjaan yang dibuka untuk diambil. Tekan <b>Ambil</b> kalau Bapak siap mengerjakan. Satu pekerjaan hanya untuk satu orang, yang paling cepat yang dapat.</div>
+      <div id="papan"></div>
+    </section>
+    <section data-panel="upah" hidden>
+      <div class="section-title">Rekap upah</div><div id="upah"></div>
+      <div class="section-title">Kasbon</div><div id="kasbon"></div>
+    </section>
+    <section data-panel="pola" hidden><div id="pola" class="pola"></div></section>
+  </div>
+
+  <footer>Halaman ini khusus untuk Bapak. Simpan tautannya dan jangan dibagikan. Laporan harian, permintaan bahan, kasbon, dan catatan pekerjaan dikirim lewat WhatsApp Mozaic 0851-1135-8101.</footer>
+</div>
+
+<script>
+(() => {
+  const BASE = 'https://bmksputrjevqomfukkxq.supabase.co/rest/v1/rpc/';
+  const KEY = 'sb_publishable_UpkGXqL7RpVNuO3mxefZrg_G9KtFduS';
+  const parts = location.pathname.split('/').filter(Boolean);
+  const token = (parts[0] === 'tukang' && parts[1]) ? decodeURIComponent(parts[1]) : (new URLSearchParams(location.search).get('t') || '');
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const rp = (n) => (n === null || n === undefined || n === '') ? null : 'Rp ' + Number(n).toLocaleString('id-ID', {maximumFractionDigits: 0});
+  const tgl = (d) => d ? new Date(d + (String(d).length === 10 ? 'T00:00:00' : '')).toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+  const num = (n) => Number(n ?? 0).toLocaleString('id-ID', {maximumFractionDigits: 1});
+
+  async function rpc(fn, body) {
+    const res = await fetch(BASE + fn, {method: 'POST', headers: {'Content-Type': 'application/json', 'apikey': KEY, 'Authorization': 'Bearer ' + KEY}, body: JSON.stringify(body)});
+    const txt = await res.text();
+    let data = null; try { data = JSON.parse(txt); } catch (_) {}
+    if (!res.ok) throw new Error((data && (data.message || data.hint)) || ('HTTP ' + res.status));
+    return data;
+  }
+
+  function toast(msg) {
+    const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+  }
+
+  function statusChip(s) {
+    const m = {Berjalan: 'acc', Rencana: 'plain', Selesai: 'good', Dibatalkan: 'bad'};
+    return `<span class="chip ${m[s] || 'plain'}">${esc(s)}</span>`;
+  }
+  function sisaHari(n) {
+    if (n === null || n === undefined) return '';
+    if (n < 0) return `<span class="chip bad">lewat ${-n} hari</span>`;
+    if (n <= 3) return `<span class="chip warn">${n} hari lagi</span>`;
+    return `<span class="chip plain">${n} hari lagi</span>`;
+  }
+
+  function render(d) {
+    const sembunyi = !!d.sembunyikan_estimasi;
+    const t = d.tukang || {};
+    $('nama').textContent = t.nama || 'Tukang';
+    $('peran').textContent = [t.peran, t.skema ? 'skema ' + t.skema : ''].filter(Boolean).join(' · ');
+    $('keahlian').innerHTML = (t.keahlian || []).map((k) => `<span class="skill">${esc(k)}</span>`).join('');
+
+    const r = d.ringkasan || {};
+    const stats = [
+      ['Pekerjaan berjalan', String(r.paket_berjalan ?? 0)],
+      sembunyi ? null : ['Hak upah dari pekerjaan', rp(r.hak_paket)],
+      ['Belum dibayar', rp(r.belum_dibayar)],
+      ['Kasbon belum dipotong', rp(r.kasbon_belum_dipotong)],
+      ['Sisa plafon kasbon', rp(r.plafon_kasbon)],
+      ['Total sudah dibayar', rp(r.total_dibayar)],
+    ].filter((x) => x && x[1] !== null);
+    $('stats').innerHTML = stats.map(([k, v]) => `<div class="stat"><div class="eyebrow">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('');
+
+    const paket = d.paket_saya || [];
+    $('n-saya').textContent = paket.length ? paket.length : '';
+    $('paket').innerHTML = paket.length ? paket.map((p) => {
+      const tahap = (p.tahap || []).map((s) => {
+        const cls = s.status === 'Terverifikasi' ? 'ok' : (s.status === 'Ditahan' || s.status === 'Menunggu') ? 'hold' : '';
+        return `<li class="${cls}"><span>${esc(s.urut)}. ${esc(s.nama)} <small>(${num(s.bobot_pct)}%)</small></span><span class="s">${esc(s.status)}</span></li>`;
+      }).join('');
+      const uang = sembunyi ? '' : [
+        rp(p.nilai_upah) ? `Nilai upah <b>${esc(rp(p.nilai_upah))}</b>` : '',
+        rp(p.hak) ? `Hak sampai sekarang <b>${esc(rp(p.hak))}</b>` : '',
+        rp(p.dibayar) ? `Sudah dibayar <b>${esc(rp(p.dibayar))}</b>` : '',
+      ].filter(Boolean).join('');
+      return `<div class="card">
+        <div class="top"><div><div class="eyebrow">${esc(p.klien || '')} · ${esc(p.proyek || '')}</div><div class="ttl">${esc(p.nama)} <small class="sub">${esc(p.kode || '')}</small></div></div>${statusChip(p.status)}</div>
+        <div class="kv">${p.deadline ? `Deadline <b>${esc(tgl(p.deadline))}</b> ${sisaHari(p.sisa_hari)}` : ''}${p.lapor_sore_terakhir ? `<span>Lapor terakhir <b>${esc(tgl(p.lapor_sore_terakhir))}</b></span>` : ''}</div>
+        ${uang ? `<div class="kv">${uang}</div>` : ''}
+        <div class="bar"><span style="width:${Math.max(0, Math.min(100, Number(p.progres_pct || 0)))}%"></span></div>
+        <div class="kv">Progres terverifikasi <b>${num(p.progres_pct)}%</b></div>
+        ${tahap ? `<ul class="steps">${tahap}</ul>` : ''}
+      </div>`;
+    }).join('') : '<div class="empty">Belum ada pekerjaan yang ditugaskan. Lihat tab Papan kerja untuk pekerjaan yang bisa diambil.</div>';
+
+    const papan = d.papan || [];
+    $('n-papan').textContent = papan.length ? papan.length : '';
+    $('papan').innerHTML = papan.length ? papan.map((k) => {
+      const cocok = (t.keahlian || []).includes(k.keahlian);
+      return `<div class="card">
+        <div class="top"><div><div class="eyebrow">${esc(k.klien || '')} · ${esc(k.lokasi || k.proyek || '')}</div><div class="ttl">${esc(k.nama)}</div></div><span class="chip ${cocok ? 'good' : 'plain'}">${esc(k.keahlian || '')}</span></div>
+        <div class="kv">${(!sembunyi && rp(k.nilai_upah)) ? `Nilai upah <b>${esc(rp(k.nilai_upah))}</b>` : ''}${k.deadline ? `<span>Deadline <b>${esc(tgl(k.deadline))}</b> ${sisaHari(k.sisa_hari)}</span>` : ''}${k.jumlah_tahap ? `<span>${esc(k.jumlah_tahap)} tahap</span>` : ''}</div>
+        ${k.siap_mulai === false ? `<div class="kv"><span class="chip warn">Menunggu pekerjaan lain selesai${k.menunggu_paket ? ': ' + esc(k.menunggu_paket) : ''}</span></div>` : ''}
+        <button class="ambil" data-paket="${esc(k.paket_id)}">Ambil pekerjaan ini</button>
+      </div>`;
+    }).join('') : '<div class="empty">Belum ada pekerjaan yang dibuka di papan.</div>';
+
+    const upah = d.upah || [];
+    $('upah').innerHTML = upah.length ? `<table><thead><tr><th>Periode</th><th>Status</th><th style="text-align:right">Total</th></tr></thead><tbody>${upah.map((u) => `<tr><td>${esc(tgl(u.minggu_mulai))} – ${esc(tgl(u.minggu_akhir))}${Number(u.kasbon_potong) ? `<br><small>potong kasbon ${esc(rp(u.kasbon_potong))}</small>` : ''}</td><td>${esc(u.status)}${u.dibayar_tanggal ? `<br><small>${esc(tgl(u.dibayar_tanggal))}</small>` : ''}</td><td class="n">${esc(rp(u.total) || '-')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Belum ada rekap upah.</div>';
+
+    const kas = d.kasbon || [];
+    $('kasbon').innerHTML = kas.length ? `<table><thead><tr><th>Tanggal</th><th>Status</th><th style="text-align:right">Jumlah</th></tr></thead><tbody>${kas.map((k) => `<tr><td>${esc(tgl(k.tanggal))}${k.catatan ? `<br><small>${esc(k.catatan)}</small>` : ''}</td><td>${esc(k.status)}</td><td class="n">${esc(rp(k.jumlah))}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Tidak ada kasbon.</div>';
+
+    const pg = d.pola_gaji;
+    if (pg) {
+      $('tab-pola').hidden = false;
+      const tarif = pg.tarif || [];
+      $('pola').innerHTML = `<div class="card"><dl>
+          ${pg.bidang ? `<dt>Bidang</dt><dd>${esc(pg.bidang)}</dd>` : ''}
+          ${pg.skema_upah ? `<dt>Skema upah</dt><dd>${esc(pg.skema_upah)}</dd>` : ''}
+          ${pg.cara_bayar ? `<dt>Cara bayar</dt><dd>${esc(pg.cara_bayar)}</dd>` : ''}
+          ${pg.potongan ? `<dt>Potongan</dt><dd>${esc(pg.potongan)}</dd>` : ''}
+        </dl></div>
+        ${tarif.length ? `<div class="section-title">Tarif yang biasa dipakai</div><table><thead><tr><th>Pekerjaan</th><th style="text-align:right">Tarif</th></tr></thead><tbody>${tarif.map((x) => `<tr><td>${esc(x.pekerjaan)}${x.satuan ? ` <small>/ ${esc(x.satuan)}</small>` : ''}${x.contoh ? `<br><small>Contoh: ${esc(x.contoh)}</small>` : ''}</td><td class="n">${esc(x.tarif)}</td></tr>`).join('')}</tbody></table>` : ''}
+        <div class="sub" style="margin-top:10px">Tarif ini patokan. Upah final tetap mengikuti pemeriksaan Ray.</div>`;
+    }
+
+    $('status').hidden = true;
+    $('body').hidden = false;
+  }
+
+  document.querySelector('.tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]'); if (!b) return;
+    document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.tab; });
+  });
+
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('button.ambil'); if (!b) return;
+    if (!confirm('Ambil pekerjaan ini? Setelah diambil, Bapak yang bertanggung jawab sampai selesai.')) return;
+    b.disabled = true; b.textContent = 'Memproses…';
+    try {
+      const r = await rpc('ambil_paket', {token, paket_id: Number(b.dataset.paket)});
+      toast((r && r.hasil) || 'Pekerjaan sudah jadi tugas Bapak.');
+      await muat();
+    } catch (err) {
+      toast('Gagal: ' + err.message);
+      b.disabled = false; b.textContent = 'Ambil pekerjaan ini';
+    }
+  });
+
+  async function muat() {
+    if (!token) { $('status').innerHTML = '<b>Tautan tidak lengkap.</b> Minta tautan dashboard ke admin Mozaic lewat WhatsApp.'; return; }
+    try {
+      const d = await rpc('dashboard_tukang', {token});
+      if (!d) throw new Error('data kosong');
+      render(d);
+    } catch (err) {
+      $('status').hidden = false; $('body').hidden = true;
+      $('status').innerHTML = '<b>Dashboard tidak bisa dibuka.</b> Tautan mungkin sudah tidak berlaku. Minta tautan baru ke admin Mozaic lewat WhatsApp.';
+    }
+  }
+  muat();
+})();
+</script>
+</body>
+</html>
