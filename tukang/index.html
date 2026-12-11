@@ -86,7 +86,7 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="saya" aria-selected="true">Pekerjaan saya<span class="n" id="n-saya"></span></button>
       <button role="tab" data-tab="papan" aria-selected="false">Papan kerja<span class="n" id="n-papan"></span></button>
-      <button role="tab" data-tab="upah" aria-selected="false">Upah &amp; kasbon</button>
+      <button role="tab" data-tab="upah" aria-selected="false">Upah &amp; panjar</button>
       <button role="tab" data-tab="modal" aria-selected="false">Modal kerja</button>
       <button role="tab" data-tab="panjarmodal" aria-selected="false">Panjar dari modal</button>
     </nav>
@@ -99,24 +99,24 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     <section data-panel="upah" hidden>
       <div class="section-title">Catatan pekerjaan</div><div id="catatan"></div>
       <div class="section-title">Rekap upah</div><div id="upah"></div>
-      <div class="section-title">Ajukan kasbon</div>
+      <div class="section-title">Ajukan panjar</div>
       <form id="fkasbon" class="card form" autocomplete="off">
         <div class="kv" id="kplafon"></div>
-        <label for="kjumlah">Jumlah kasbon (Rp)</label>
+        <label for="kjumlah">Jumlah panjar (Rp)</label>
         <input id="kjumlah" inputmode="numeric" placeholder="contoh: 200.000" required>
         <label for="kcatatan">Keperluan (boleh dikosongkan)</label>
         <input id="kcatatan" maxlength="120" placeholder="contoh: biaya anak sekolah">
-        <button class="ambil" type="submit">Kirim permintaan kasbon</button>
+        <button class="ambil" type="submit">Kirim permintaan panjar</button>
         <div class="sub" style="margin-top:8px">Permintaan dari halaman ini dan dari WhatsApp masuk ke catatan yang sama.</div>
       </form>
       <div id="kproses"></div>
-      <div class="section-title">Kasbon</div><div id="kasbon"></div>
+      <div class="section-title">Panjar</div><div id="kasbon"></div>
     </section>
     <section data-panel="modal" hidden><div id="modal"></div></section>
     <section data-panel="panjarmodal" hidden><div id="panjarmodal"></div></section>
   </div>
 
-  <footer>Halaman ini khusus untuk Bapak. Simpan tautannya dan jangan dibagikan. Laporan harian, permintaan bahan, nota belanja, dan catatan pekerjaan dikirim lewat WhatsApp Mozaic 0851-1135-8101. Kasbon bisa diajukan di halaman ini atau lewat WhatsApp.</footer>
+  <footer>Halaman ini khusus untuk Bapak. Simpan tautannya dan jangan dibagikan. Laporan harian, permintaan bahan, nota belanja, dan catatan pekerjaan dikirim lewat WhatsApp Mozaic 0851-1135-8101. Panjar bisa diajukan di halaman ini atau lewat WhatsApp.</footer>
 </div>
 
 <script>
@@ -168,8 +168,8 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
       sembunyi ? null : ['Hak upah sampai sekarang', rp(r.hak_paket)],
       (sembunyi || !Number(r.catatan_menunggu)) ? null : ['Catatan kerja diperiksa', rp(r.catatan_menunggu)],
       ['Belum dibayar', rp(r.belum_dibayar)],
-      ['Kasbon belum dipotong', rp(r.kasbon_belum_dipotong)],
-      ['Sisa plafon kasbon', rp(r.plafon_kasbon)],
+      ['Panjar belum dipotong', rp(r.kasbon_belum_dipotong)],
+      ['Sisa plafon panjar', rp(r.plafon_kasbon)],
       ['Total sudah dibayar', rp(r.total_dibayar)],
     ].filter((x) => x && x[1] !== null);
     $('stats').innerHTML = stats.map(([k, v]) => `<div class="stat"><div class="eyebrow">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('');
@@ -225,16 +225,16 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     }).join('') : '<div class="empty">Belum ada catatan pekerjaan. Kirim daftar pekerjaan yang sudah selesai lewat WhatsApp Mozaic.</div>';
 
     const upah = d.upah || [];
-    $('upah').innerHTML = upah.length ? `<table><thead><tr><th>Periode</th><th>Status</th><th style="text-align:right">Total</th></tr></thead><tbody>${upah.map((u) => `<tr><td>${esc(tgl(u.minggu_mulai))} – ${esc(tgl(u.minggu_akhir))}${Number(u.kasbon_potong) ? `<br><small>potong kasbon ${esc(rp(u.kasbon_potong))}</small>` : ''}</td><td>${esc(u.status)}${u.dibayar_tanggal ? `<br><small>${esc(tgl(u.dibayar_tanggal))}</small>` : ''}</td><td class="n">${esc(rp(u.total) || '-')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Belum ada rekap upah.</div>';
+    $('upah').innerHTML = upah.length ? `<table><thead><tr><th>Periode</th><th>Status</th><th style="text-align:right">Total</th></tr></thead><tbody>${upah.map((u) => `<tr><td>${esc(tgl(u.minggu_mulai))} – ${esc(tgl(u.minggu_akhir))}${Number(u.kasbon_potong) ? `<br><small>potong panjar ${esc(rp(u.kasbon_potong))}</small>` : ''}</td><td>${esc(u.status)}${u.dibayar_tanggal ? `<br><small>${esc(tgl(u.dibayar_tanggal))}</small>` : ''}</td><td class="n">${esc(rp(u.total) || '-')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Belum ada rekap upah.</div>';
 
-    $('kplafon').innerHTML = rp(r.plafon_kasbon) ? `Sisa plafon kasbon <b>${esc(rp(r.plafon_kasbon))}</b>` : '';
+    $('kplafon').innerHTML = rp(r.plafon_kasbon) ? `Sisa plafon panjar <b>${esc(rp(r.plafon_kasbon))}</b>` : '';
     const kp = d.kasbon_proses || [];
     $('kproses').innerHTML = kp.length ? `<div class="section-title">Permintaan diproses</div><table><thead><tr><th>Tanggal</th><th>Status</th><th style="text-align:right">Jumlah</th></tr></thead><tbody>${kp.map((k) => `<tr><td>${esc(tgl(k.tanggal))}<br><small>lewat ${esc(k.sumber === 'aplikasi' ? 'halaman ini' : 'WhatsApp')}</small></td><td><span class="chip ${k.status === 'Menunggu Ray' ? 'warn' : 'acc'}">${esc(k.status)}</span></td><td class="n">${esc(rp(k.jumlah))}</td></tr>`).join('')}</tbody></table>` : '';
 
     const kas = d.kasbon || [];
     const BUKTI = 'https://bmksputrjevqomfukkxq.supabase.co/functions/v1/wa/bukti';
     const ikon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 .7V2l-1 .7-3-2-3 2-3-2-3 2-3-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
-    $('kasbon').innerHTML = kas.length ? `<table><thead><tr><th>Tanggal</th><th style="text-align:right">Jumlah</th><th style="width:44px;text-align:center">Bukti</th></tr></thead><tbody>${kas.map((k) => `<tr><td>${esc(tgl(k.tanggal))}</td><td class="n">${esc(rp(k.jumlah))}</td><td style="text-align:center">${k.ada_bukti ? `<a href="${k.bukti_url ? esc(k.bukti_url) : `${BUKTI}?t=${encodeURIComponent(token)}&k=${encodeURIComponent(k.id)}`}" target="_blank" rel="noopener" title="Lihat bukti transfer" style="color:var(--accent)">${ikon}</a>` : '<span style="color:var(--line)">–</span>'}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Tidak ada kasbon.</div>';
+    $('kasbon').innerHTML = kas.length ? `<table><thead><tr><th>Tanggal</th><th style="text-align:right">Jumlah</th><th style="width:44px;text-align:center">Bukti</th></tr></thead><tbody>${kas.map((k) => `<tr><td>${esc(tgl(k.tanggal))}</td><td class="n">${esc(rp(k.jumlah))}</td><td style="text-align:center">${k.ada_bukti ? `<a href="${k.bukti_url ? esc(k.bukti_url) : `${BUKTI}?t=${encodeURIComponent(token)}&k=${encodeURIComponent(k.id)}`}" target="_blank" rel="noopener" title="Lihat bukti transfer" style="color:var(--accent)">${ikon}</a>` : '<span style="color:var(--line)">–</span>'}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Tidak ada panjar.</div>';
 
     const m = d.modal || {riwayat: []};
     const fotoIkon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>';
@@ -257,7 +257,7 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
       <div class="stat" style="margin-top:12px"><div class="eyebrow">Total panjar dari modal</div><div class="v">${esc(rp(totPm))}</div></div>
       <div class="section-title">Riwayat</div>
       <table><thead><tr><th>Tanggal</th><th>Dari modal</th><th style="text-align:right">Jumlah</th><th style="width:40px"></th></tr></thead><tbody>${pm.map((r) => `<tr><td>${esc(tgl(r.tanggal))}</td><td>${esc(String(r.dari || '').replace(/^Tukang-/i, ''))}${r.status === 'Dipotong' ? '<br><span class="chip plain">Sudah dipotong</span>' : ''}</td><td class="n">${esc(rp(r.jumlah))}</td><td style="text-align:center">${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" title="Lihat foto nota" style="color:var(--accent)">${fotoIkon}</a>` : '<span style="color:var(--line)">–</span>'}</td></tr>`).join('')}</tbody></table>
-      <div class="sub" style="margin-top:10px">Panjar ini dipotong dari upah, sama seperti kasbon.</div>` : '<div class="empty">Tidak ada panjar dari modal.</div>';
+      <div class="sub" style="margin-top:10px">Panjar ini dipotong dari upah, sama seperti panjar lainnya.</div>` : '<div class="empty">Tidak ada panjar dari modal.</div>';
 
     $('status').hidden = true;
     $('body').hidden = false;
@@ -286,19 +286,19 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
   $('fkasbon').addEventListener('submit', async (e) => {
     e.preventDefault();
     const jumlah = Number(String($('kjumlah').value).replace(/[^0-9]/g, ''));
-    if (!jumlah) { toast('Isi jumlah kasbon dulu.'); return; }
-    if (!confirm(`Ajukan kasbon ${rp(jumlah)}?`)) return;
+    if (!jumlah) { toast('Isi jumlah panjar dulu.'); return; }
+    if (!confirm(`Ajukan panjar ${rp(jumlah)}?`)) return;
     const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Mengirim…';
     try {
       const r = await rpc('ajukan_kasbon', {token, jumlah, catatan: $('kcatatan').value || null});
       if (r && r.ok === false) throw new Error(r.pesan || 'tidak bisa diproses');
-      toast((r && r.pesan) || 'Permintaan kasbon sudah dikirim ke Ray.');
+      toast((r && r.pesan) || 'Permintaan panjar sudah dikirim ke Ray.');
       $('kjumlah').value = ''; $('kcatatan').value = '';
       await muat();
     } catch (err) {
       toast('Gagal: ' + err.message);
     } finally {
-      b.disabled = false; b.textContent = 'Kirim permintaan kasbon';
+      b.disabled = false; b.textContent = 'Kirim permintaan panjar';
     }
   });
 
