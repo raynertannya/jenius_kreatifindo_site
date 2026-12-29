@@ -30,7 +30,7 @@ h1{font-family:var(--display);font-weight:700;font-size:30px;line-height:1.05;ma
 .tabs button .n{font-family:var(--mono);font-size:12px;margin-left:6px;opacity:.8}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
 .stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.stat .v{font-family:var(--mono);font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat .v{white-space:nowrap;font-family:var(--mono);font-weight:600;font-size:clamp(14px,4.2vw,18px);font-variant-numeric:tabular-nums;margin-top:2px}
 .section-title{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-2);margin:26px 0 10px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
 .card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
@@ -85,6 +85,7 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
 
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="saya" aria-selected="true">Pekerjaan saya<span class="n" id="n-saya"></span></button>
+      <button role="tab" data-tab="daftarupah" id="tab-daftarupah" aria-selected="false" hidden>Daftar upah</button>
       <button role="tab" data-tab="papan" aria-selected="false">Papan kerja<span class="n" id="n-papan"></span></button>
       <button role="tab" data-tab="upah" aria-selected="false">Upah &amp; panjar</button>
       <button role="tab" data-tab="modal" aria-selected="false">Modal kerja</button>
@@ -92,6 +93,7 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     </nav>
 
     <section data-panel="saya"><div id="paket"></div></section>
+    <section data-panel="daftarupah" hidden><div id="daftarupah"></div></section>
     <section data-panel="papan" hidden>
       <div class="sub" style="margin:10px 0">Pekerjaan yang dibuka untuk diambil. Tekan <b>Ambil</b> kalau Bapak siap mengerjakan. Satu pekerjaan hanya untuk satu orang, yang paling cepat yang dapat.</div>
       <div id="papan"></div>
@@ -155,6 +157,30 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     return `<span class="chip plain">${n} hari lagi</span>`;
   }
 
+  // Daftar upah yang sudah ditetapkan Ray (sdm.rekap_dashboard), dikelompokkan per bulan
+  function renderDaftarUpah(ru) {
+    $('tab-daftarupah').hidden = !ru;
+    if (!ru) { $('daftarupah').innerHTML = ''; return; }
+    const item = ru.item || [];
+    const baris = (i, kanan) => `<tr><td>${esc(i.u)}<br><small>${esc([i.t ? tgl(i.t) : '', i.l].filter(Boolean).join(' · '))}</small></td><td class="n">${kanan}</td></tr>`;
+    const tabel = (isi) => `<table style="margin-top:8px"><tbody>${isi}</tbody></table>`;
+    const uang = (i) => esc(rp(i.j));
+    const tunggu = item.filter((i) => i.s === 'menunggu'), jalan = item.filter((i) => i.s === 'berjalan');
+    const grup = new Map();
+    item.filter((i) => i.s === 'selesai').forEach((i) => { const k = i.t ? i.t.slice(0, 7) : '9999'; if (!grup.has(k)) grup.set(k, []); grup.get(k).push(i); });
+    const nama = (k) => k === '9999' ? 'Produksi sepanjang 2026' : new Date(k + '-01T00:00:00').toLocaleDateString('id-ID', {month: 'long', year: 'numeric'});
+    const bulan = [...grup.keys()].sort().reverse().map((k) => {
+      const g = grup.get(k), tot = g.reduce((a, i) => a + Number(i.j || 0), 0);
+      return `<details class="card"><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:10px"><span><b>${esc(nama(k))}</b><br><span class="sub">${g.length} pekerjaan, tekan untuk lihat</span></span><span style="font-family:var(--mono);font-weight:600;white-space:nowrap">${esc(rp(tot))}</span></summary>${tabel(g.map((i) => baris(i, uang(i))).join(''))}</details>`;
+    }).join('');
+    $('daftarupah').innerHTML = `
+      ${tunggu.length ? `<div class="section-title">Menunggu rincian dari Bapak</div>${tabel(tunggu.map((i) => baris(i, '<span class="chip warn">Menunggu rincian</span>')).join(''))}` : ''}
+      ${jalan.length ? `<div class="section-title">Pekerjaan berjalan</div>${tabel(jalan.map((i) => baris(i, uang(i))).join(''))}` : ''}
+      <div class="section-title">Pekerjaan selesai</div>${bulan}
+      ${ru.lama ? tabel(baris({u: ru.lama.u}, esc(rp(ru.lama.j)))) : ''}
+      <div class="sub" style="margin-top:10px">Kalau ada yang keliru atau belum tercatat, kirim lewat WhatsApp Mozaic.</div>`;
+  }
+
   function render(d) {
     const sembunyi = !!d.sembunyikan_estimasi;
     const t = d.tukang || {};
@@ -162,7 +188,12 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     $('keahlian').innerHTML = (t.keahlian || []).map((k) => `<span class="skill">${esc(k)}</span>`).join('');
 
     const r = d.ringkasan || {};
-    const stats = [
+    const ru = sembunyi ? null : d.rekap_upah;
+    const stats = ru ? [
+      ['Total pekerjaan selesai', rp(ru.selesai)],
+      ['Total pekerjaan berjalan', rp(ru.berjalan)],
+      ['Total panjar dan pembayaran', rp(ru.panjar)],
+    ] : [
       ['Pekerjaan berjalan', String(r.paket_berjalan ?? 0)],
       sembunyi ? null : ['Perkiraan dari pekerjaan berjalan', rp(r.potensi_paket_aktif)],
       sembunyi ? null : ['Hak upah sampai sekarang', rp(r.hak_paket)],
@@ -174,7 +205,8 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     ].filter((x) => x && x[1] !== null);
     $('stats').innerHTML = stats.map(([k, v]) => `<div class="stat"><div class="eyebrow">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('');
     const lamaNote = $('stats-note'); if (lamaNote) lamaNote.remove();
-    if (!sembunyi) $('stats').insertAdjacentHTML('afterend', '<div class="sub" id="stats-note" style="margin-top:8px">Angka perkiraan belum final. Upah final mengikuti pekerjaan yang selesai dan diperiksa Ray.</div>');
+    if (ru) $('stats').insertAdjacentHTML('afterend', `<div class="sub" id="stats-note" style="margin-top:8px">Sejak Oktober 2024, upah per ${esc(tgl(ru.per))}. Belum final, masih ada pekerjaan yang menunggu rincian. Lihat tab Daftar upah.</div>`);
+    else if (!sembunyi) $('stats').insertAdjacentHTML('afterend', '<div class="sub" id="stats-note" style="margin-top:8px">Angka perkiraan belum final. Upah final mengikuti pekerjaan yang selesai dan diperiksa Ray.</div>');
 
     const paket = d.paket_saya || [];
     $('n-saya').textContent = paket.length ? paket.length : '';
@@ -197,6 +229,8 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
         ${tahap ? `<ul class="steps">${tahap}</ul>` : ''}
       </div>`;
     }).join('') : '<div class="empty">Belum ada pekerjaan yang ditugaskan. Lihat tab Papan kerja untuk pekerjaan yang bisa diambil.</div>';
+
+    renderDaftarUpah(ru);
 
     const papan = d.papan || [];
     $('n-papan').textContent = papan.length ? papan.length : '';
