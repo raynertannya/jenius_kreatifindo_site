@@ -166,6 +166,7 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     const tabel = (isi) => `<table style="margin-top:8px"><tbody>${isi}</tbody></table>`;
     const uang = (i) => esc(rp(i.j));
     const tunggu = item.filter((i) => i.s === 'menunggu'), jalan = item.filter((i) => i.s === 'berjalan');
+    const tanda = (s, judul, chip) => { const x = item.filter((i) => i.s === s); return x.length ? `<div class="section-title">${judul}</div>${tabel(x.map((i) => baris(i, `<span class="chip warn">${chip}</span>`)).join(''))}` : ''; };
     const grup = new Map();
     item.filter((i) => i.s === 'selesai').forEach((i) => { const k = i.t ? i.t.slice(0, 7) : '9999'; if (!grup.has(k)) grup.set(k, []); grup.get(k).push(i); });
     const nama = (k) => k === '9999' ? 'Produksi sepanjang 2026' : new Date(k + '-01T00:00:00').toLocaleDateString('id-ID', {month: 'long', year: 'numeric'});
@@ -175,8 +176,10 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     }).join('');
     $('daftarupah').innerHTML = `
       ${tunggu.length ? `<div class="section-title">Menunggu rincian dari Bapak</div>${tabel(tunggu.map((i) => baris(i, '<span class="chip warn">Menunggu rincian</span>')).join(''))}` : ''}
+      ${tanda('belum_harga', 'Upah belum ditetapkan', 'Belum ditetapkan')}
+      ${tanda('diperiksa', 'Masih diperiksa Ray', 'Diperiksa')}
       ${jalan.length ? `<div class="section-title">Pekerjaan berjalan</div>${tabel(jalan.map((i) => baris(i, uang(i))).join(''))}` : ''}
-      <div class="section-title">Pekerjaan selesai</div>${bulan}
+      ${bulan || ru.lama ? '<div class="section-title">Pekerjaan selesai</div>' : ''}${bulan}
       ${ru.lama ? tabel(baris({u: ru.lama.u}, esc(rp(ru.lama.j)))) : ''}
       <div class="sub" style="margin-top:10px">Kalau ada yang keliru atau belum tercatat, kirim lewat WhatsApp Mozaic.</div>`;
   }
@@ -205,7 +208,7 @@ footer{margin-top:40px;font-size:12px;color:var(--ink-2);border-top:1px solid va
     ].filter((x) => x && x[1] !== null);
     $('stats').innerHTML = stats.map(([k, v]) => `<div class="stat"><div class="eyebrow">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join('');
     const lamaNote = $('stats-note'); if (lamaNote) lamaNote.remove();
-    if (ru) $('stats').insertAdjacentHTML('afterend', `<div class="sub" id="stats-note" style="margin-top:8px">Sejak Oktober 2024, upah per ${esc(tgl(ru.per))}. Belum final, masih ada pekerjaan yang menunggu rincian. Lihat tab Daftar upah.</div>`);
+    if (ru) $('stats').insertAdjacentHTML('afterend', `<div class="sub" id="stats-note" style="margin-top:8px">${ru.sejak ? `Sejak ${esc(ru.sejak)}, ` : ''}${ru.sejak ? 'upah' : 'Upah'} per ${esc(tgl(ru.per))}. ${(ru.item || []).some((i) => i.s === 'menunggu' || i.s === 'belum_harga' || i.s === 'diperiksa') ? 'Belum final, masih ada pekerjaan yang belum dihitung. ' : ''}Lihat tab Daftar upah.</div>`);
     else if (!sembunyi) $('stats').insertAdjacentHTML('afterend', '<div class="sub" id="stats-note" style="margin-top:8px">Angka perkiraan belum final. Upah final mengikuti pekerjaan yang selesai dan diperiksa Ray.</div>');
 
     const paket = d.paket_saya || [];
